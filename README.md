@@ -57,6 +57,13 @@ python sum10_game.py
 | **打亂數字** | **Shuffle** | 將盤面上剩餘的所有數字重新隨機排列。僅在實在找不到解時使用。 |
 | **消除一格** | **Eliminate** | 點擊此按鈕進入消除模式，接著點擊盤面上任意一個數字即可直接消除該數字。 |
 
+## 📸 遊戲畫面 (Screenshots)
+
+| 框選湊十消除 | 無解提示畫面 |
+| --- | --- |
+| ![](images/screenshot_select.png) | ![](images/screenshot_no_solution.png) |
+
+
 ## 📝 開發資訊
 
 -   Language: Python
