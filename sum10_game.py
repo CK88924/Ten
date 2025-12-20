@@ -39,6 +39,8 @@ class Sum10Game:
         # Hint/Shuffle State
         self.hint_used = False
         self.shuffle_used = False
+        self.eliminate_used = False
+        self.eliminate_mode = False
         self.hint_solution = None 
         
         # 遊戲活躍狀態，用於鎖定操作
@@ -72,6 +74,9 @@ class Sum10Game:
         
         self.shuffle_btn = tk.Button(control_frame, text="打亂數字 (1次)", command=self.shuffle_numbers)
         self.shuffle_btn.pack(side=tk.LEFT, padx=10)
+
+        self.eliminate_btn = tk.Button(control_frame, text="消除一格 (1次)", command=self.activate_eliminate_mode)
+        self.eliminate_btn.pack(side=tk.LEFT, padx=10)
         
         tk.Button(control_frame, text="重置 (Reset)", command=self.reset_game).pack(side=tk.RIGHT, padx=10)
         
@@ -104,6 +109,8 @@ class Sum10Game:
         # Reset Game State
         self.hint_used = False
         self.shuffle_used = False
+        self.eliminate_used = False
+        self.eliminate_mode = False
         self.hint_solution = None
         self.game_active = True 
         
@@ -111,6 +118,7 @@ class Sum10Game:
         
         self.hint_btn.config(state=tk.NORMAL)
         self.shuffle_btn.config(state=tk.NORMAL)
+        self.eliminate_btn.config(state=tk.NORMAL, bg="SystemButtonFace")
         
         # Generate numbers
         self.grid = [[random.randint(1, 9) for _ in range(self.cols)] for _ in range(self.rows)]
@@ -154,6 +162,7 @@ class Sum10Game:
         
         self.hint_btn.config(state=tk.DISABLED)
         self.shuffle_btn.config(state=tk.DISABLED)
+        self.eliminate_btn.config(state=tk.DISABLED)
 
         # 檢查所有剩餘的解 (僅在時間到或盤面無解時觸發)
         if message.startswith("時間到") or message.startswith("盤面無解"):
@@ -239,6 +248,21 @@ class Sum10Game:
         if not self.game_active: 
             return
         r, c = self.get_cell_coords(event.x, event.y)
+        
+        # 處理消除模式
+        if self.eliminate_mode:
+            if 0 <= r < self.rows and 0 <= c < self.cols and self.grid[r][c] is not None:
+                self.eliminate([(r, c)])
+                self.eliminate_used = True
+                self.eliminate_mode = False
+                self.eliminate_btn.config(state=tk.DISABLED, bg="SystemButtonFace")
+                self.canvas.config(cursor="")
+                self.check_game_over()
+                # 檢查消除後是否導致無解 (雖然消除通常是好事，但以防萬一)
+                if not self.check_solvable_by_rectangle(return_all=False):
+                    self.game_over("盤面無解，遊戲結束！")
+            return
+
         if 0 <= r < self.rows and 0 <= c < self.cols and self.grid[r][c] is not None:
             self.start_cell = (r, c)
             self.current_cell = (r, c)
@@ -441,6 +465,25 @@ class Sum10Game:
         # 打亂後，檢查是否有解，防止打亂出一個無解盤面
         if not self.check_solvable_by_rectangle(return_all=False):
              self.game_over("盤面無解，遊戲結束！")
+
+
+    def activate_eliminate_mode(self):
+        if not self.game_active:
+            return
+        if self.eliminate_used:
+            messagebox.showinfo("消除", "消除一格功能只能使用一次。")
+            return
+            
+        if self.eliminate_mode:
+            # Toggle off if already on
+            self.eliminate_mode = False
+            self.eliminate_btn.config(bg="SystemButtonFace")
+            self.canvas.config(cursor="")
+        else:
+            self.eliminate_mode = True
+            self.eliminate_btn.config(bg="#ff9999") # Highlight button
+            self.canvas.config(cursor="crosshair") # Change cursor
+            messagebox.showinfo("消除模式", "請點擊盤面上的一個數字將其消除。")
 
 
     # --- Game Over Check ---
